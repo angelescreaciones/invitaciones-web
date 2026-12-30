@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libro mágico</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: transparent;
+  font-family: Arial, sans-serif;
+}
+
+#ac-libro {
+  width: 100%;
+  min-height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.ac-escena {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.ac-portada {
+  width: 100%;
+  max-width: 280px;
+  margin: auto;
+  cursor: pointer;
+  position: relative;
+  transition: transform .5s ease, opacity .5s ease;
+}
+
+.ac-portada img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,.20));
+}
+
+.ac-portada:active {
+  transform: scale(.96);
+}
+
+.ac-indicacion {
+  color: #565656;
+  font-size: 14px;
+  margin-top: 18px;
+  letter-spacing: 1px;
+}
+
+.ac-video-contenedor {
+  display: none;
+  width: 100%;
+  animation: ac-aparecer .8s ease both;
+}
+
+.ac-video-contenedor video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+  margin: auto;
+}
+
+.ac-final {
+  display: none;
+  margin-top: 22px;
+  animation: ac-aparecer 1s ease both;
+}
+
+.ac-boton {
+  border: none;
+  padding: 14px 28px;
+  border-radius: 30px;
+  background: #2d2c66;
+  color: white;
+  font-size: 15px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(45,44,102,.20);
+}
+
+.ac-boton:active {
+  transform: scale(.96);
+}
+
+.ac-error {
+  display: none;
+  color: #8b3030;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+@keyframes ac-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 380px) {
+  #ac-libro {
+    padding: 12px;
+  }
+
+  .ac-portada {
+    max-width: 240px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="ac-libro">
+
+  <div class="ac-escena">
+
+    <!-- PORTADA DEL LIBRO -->
+    <div class="ac-portada" id="acPortada">
+      <img
+        src="URL_PNG_LIBRO_CERRADO"
+        alt="Abrir libro mágico"
+      >
+    </div>
+
+    <div class="ac-indicacion" id="acIndicacion">
+      Toca el libro para abrirlo
+    </div>
+
+    <!-- VIDEO DE APERTURA -->
+    <div class="ac-video-contenedor" id="acVideoContenedor">
+      <video
+        id="acVideo"
+        playsinline
+        preload="metadata"
+      >
+        <source
+          src="URL_VIDEO_LIBRO_MP4"
+          type="video/mp4"
+        >
+        Tu navegador no puede reproducir este video.
+      </video>
+    </div>
+
+    <!-- FINAL -->
+    <div class="ac-final" id="acFinal">
+      <button class="ac-boton" id="acEntrar">
+        Entrar a la invitación
+      </button>
+    </div>
+
+    <div class="ac-error" id="acError">
+      No se pudo reproducir el video. Revisá el enlace.
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+
+  const CONFIG = {
+    destino: "URL_DE_TU_INVITACION"
+  };
+
+  const portada = document.getElementById("acPortada");
+  const indicacion = document.getElementById("acIndicacion");
+  const contenedor = document.getElementById("acVideoContenedor");
+  const video = document.getElementById("acVideo");
+  const final = document.getElementById("acFinal");
+  const boton = document.getElementById("acEntrar");
+  const error = document.getElementById("acError");
+
+  let iniciado = false;
+
+  portada.addEventListener("click", async () => {
+
+    if (iniciado) return;
+    iniciado = true;
+
+    portada.style.display = "none";
+    indicacion.style.display = "none";
+    contenedor.style.display = "block";
+
+    try {
+      video.currentTime = 0;
+      await video.play();
+    } catch (e) {
+      error.style.display = "block";
+      iniciado = false;
+      portada.style.display = "block";
+      indicacion.style.display = "block";
+      contenedor.style.display = "none";
+    }
+
+  });
+
+  video.addEventListener("ended", () => {
+    final.style.display = "block";
+  });
+
+  boton.addEventListener("click", () => {
+
+    if (
+      !CONFIG.destino ||
+      CONFIG.destino === "URL_DE_TU_INVITACION"
+    ) {
+      error.textContent = "Todavía falta configurar el enlace de la invitación.";
+      error.style.display = "block";
+      return;
+    }
+
+    window.open(CONFIG.destino, "_blank", "noopener");
+
+  });
+
+})();
+</script>
+
+</body>
+</html>
